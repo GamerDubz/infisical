@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { Controller, useFieldArray, useFormContext } from "react-hook-form";
+import { Controller, FieldPath, useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import { Plus, Trash2 } from "lucide-react";
 
 import {
@@ -28,8 +28,15 @@ export const IIS_BINDINGS_STEP_HELP = {
 };
 
 export const PkiSyncIisBindingsFields = () => {
-  const { control } = useFormContext<TPkiSyncForm>();
+  const { control, trigger } = useFormContext<TPkiSyncForm>();
   const { fields, append, remove } = useFieldArray({ control, name: base as never });
+  const bindings = useWatch({ control, name: base as never }) as { sni?: boolean }[] | undefined;
+  const isSniOn = (index: number) => Boolean(bindings?.[index]?.sni);
+
+  // The form validates on Next or Save only, and the edit form's Next doesn't validate, so a hostname that SNI makes
+  // required is checked as soon as either field changes.
+  const checkHostname = (index: number) =>
+    trigger(`${base}.${index}.hostname` as FieldPath<TPkiSyncForm>);
 
   const textField = (
     index: number,
@@ -37,7 +44,8 @@ export const PkiSyncIisBindingsFields = () => {
     label: ReactNode,
     placeholder: string,
     cls: string,
-    description?: string
+    description?: string,
+    afterChange?: () => void
   ) => (
     <Controller
       control={control}
@@ -47,6 +55,10 @@ export const PkiSyncIisBindingsFields = () => {
           <FieldLabel>{label}</FieldLabel>
           <Input
             {...field}
+            onChange={(event) => {
+              field.onChange(event);
+              afterChange?.();
+            }}
             value={(field.value as string | number | undefined) ?? ""}
             placeholder={placeholder}
             isError={Boolean(error)}
@@ -71,12 +83,19 @@ export const PkiSyncIisBindingsFields = () => {
               {textField(
                 index,
                 "hostname",
-                <>
-                  Hostname <span className="text-muted">(optional)</span>
-                </>,
+                isSniOn(index) ? (
+                  "Hostname"
+                ) : (
+                  <>
+                    Hostname <span className="text-muted">(optional)</span>
+                  </>
+                ),
                 "www.example.com",
                 "flex-1",
-                "Leave empty to answer requests for any hostname on this IP address and port. SNI needs a hostname."
+                "Leave empty to answer requests for any hostname on this IP address and port. SNI needs a hostname.",
+                () => {
+                  if (isSniOn(index)) checkHostname(index);
+                }
               )}
             </div>
             <div className="flex items-start gap-2">
@@ -93,7 +112,10 @@ export const PkiSyncIisBindingsFields = () => {
                         id={`iis-binding-sni-${index}`}
                         variant="project"
                         checked={Boolean(value)}
-                        onCheckedChange={onChange}
+                        onCheckedChange={(checked) => {
+                          onChange(checked);
+                          checkHostname(index);
+                        }}
                       />
                     </div>
                   </Field>

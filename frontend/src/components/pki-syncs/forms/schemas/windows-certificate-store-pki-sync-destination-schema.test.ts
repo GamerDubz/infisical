@@ -64,6 +64,15 @@ describe("IIS binding rows", () => {
     expect(issuePaths(result).sort()).toEqual([...paths].sort());
   });
 
+  test("SNI on with no hostname is reported on the hostname as SNI requires a hostname", () => {
+    const result = parse({ iisBindings: [{ ...binding, hostname: "" }] });
+    expect(
+      result.success
+        ? []
+        : result.error.issues.map((issue) => [issue.path.join("."), issue.message])
+    ).toEqual([["iisBindings.0.hostname", "SNI requires a hostname"]]);
+  });
+
   test("errors keep the row they belong to when an untouched row comes first", () => {
     const result = parse({
       iisBindings: [untouchedBinding, { ...binding, siteName: "" }]

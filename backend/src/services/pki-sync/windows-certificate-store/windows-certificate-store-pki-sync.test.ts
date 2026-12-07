@@ -60,7 +60,11 @@ describe("Windows Server IIS options", () => {
   });
 
   test("requires a hostname when SNI is on", () => {
-    expect(options({ iisBindings: [{ ...binding, sni: true }] }).success).toBe(false);
+    const parsed = options({ iisBindings: [{ ...binding, sni: true }] });
+    expect(parsed.success).toBe(false);
+    expect(parsed.success ? [] : parsed.error.issues.map((issue) => [issue.path.join("."), issue.message])).toEqual([
+      ["iisBindings.0.hostname", "SNI requires a hostname"]
+    ]);
     expect(options({ iisBindings: [{ ...binding, sni: true, hostname: "shop.example.com" }] }).success).toBe(true);
   });
 

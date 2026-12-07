@@ -85,7 +85,7 @@ export const WindowsIisBindingSchema = z
       .describe("Require Server Name Indication, so the binding serves this certificate only for its hostname.")
   })
   .refine((binding) => !binding.sni || Boolean(binding.hostname), {
-    message: "A binding with SNI on needs a hostname",
+    message: "SNI requires a hostname",
     path: ["hostname"]
   });
 

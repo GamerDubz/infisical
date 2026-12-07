@@ -64,7 +64,7 @@ const IisBindingSchema = z
     sni: z.boolean().default(false)
   })
   .refine((binding) => !binding.sni || Boolean(binding.hostname), {
-    message: "A binding with SNI on needs a hostname",
+    message: "SNI requires a hostname",
     path: ["hostname"]
   });
 
