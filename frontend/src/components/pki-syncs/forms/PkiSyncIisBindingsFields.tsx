@@ -20,13 +20,6 @@ import {
 
 const base = "syncOptions.iisBindings";
 
-// Shown beside the IIS Bindings step in both the create and the edit form.
-export const IIS_BINDINGS_STEP_HELP = {
-  subtitle: "Choose the IIS bindings that should serve this certificate.",
-  rightDescription:
-    "On each renewal, Infisical switches every binding listed here to the new certificate, checks each one serves it, then deletes the old certificate. If a binding doesn't serve it, every binding goes back to the old certificate.\n\nA sync with bindings holds one certificate. Leave this empty if IIS doesn't use the certificate, for example for Remote Desktop or SQL Server."
-};
-
 export const PkiSyncIisBindingsFields = () => {
   const { control, trigger } = useFormContext<TPkiSyncForm>();
   const { fields, append, remove } = useFieldArray({ control, name: base as never });

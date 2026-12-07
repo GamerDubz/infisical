@@ -240,6 +240,13 @@ export const PALO_ALTO_NETWORKS_PRIVATE_KEY_NOTE =
 export const WINDOWS_CERTIFICATE_STORE_SYNC_OPTIONS_HELP =
   "Choose whether removed certificates are deleted from the server, whether the private key can be exported and who can read it, how certificates are named in the store, and whether changes sync automatically.";
 
+// Shown beside the IIS Bindings step in every form that edits a Windows Server IIS sync.
+export const IIS_BINDINGS_STEP_HELP = {
+  subtitle: "Choose the IIS bindings that should serve this certificate.",
+  rightDescription:
+    "On each renewal, Infisical switches every binding listed here to the new certificate, checks each one serves it, then deletes the old certificate. If a binding doesn't serve it, every binding goes back to the old certificate.\n\nA sync with bindings holds one certificate. Leave this empty if IIS doesn't use the certificate, for example for Remote Desktop or SQL Server."
+};
+
 export const isPaloAltoNetworksPkiSync = (destination?: PkiSync) =>
   destination === PkiSync.PaloAltoNetworks || destination === PkiSync.PaloAltoNetworksSslTlsProfile;
 

@@ -21,10 +21,49 @@ import {
   LinuxServerSyncOptions,
   NetScalerSyncOptions,
   PaloAltoNetworksSyncOptions,
+  WindowsCertificateStoreSyncOptions,
   WindowsServerSyncOptions
 } from "./destination-options";
 import { NameSchemaHelp } from "./name-schema-help";
 import { SyncSwitchField } from "./sync-switch-field";
+
+const REMOVE_CERTIFICATES_NOTES: Partial<Record<PkiSync, string>> = {
+  [PkiSync.AwsElasticLoadBalancer]:
+    " For AWS Elastic Load Balancer, this removes the certificate from both the load balancer listeners and AWS Certificate Manager, affecting only certificates managed by this sync.",
+  [PkiSync.WindowsCertificateStore]:
+    " For Windows Server IIS, a certificate an HTTPS binding still uses is deleted once no binding uses it, and a certificate replaced by its renewal is deleted even when this is off."
+};
+
+const NameSchemaPlaceholderNote = ({ destination }: { destination: PkiSync }) => {
+  if (destination === PkiSync.LinuxServer || destination === PkiSync.WindowsServer)
+    return (
+      <span>
+        A placeholder is optional here. Include one (for example <Code>{"{{commonName}}"}</Code>) so
+        each certificate resolves to a distinct file name. A schema with no placeholder resolves to
+        a fixed name and can be linked to only one certificate. When placeholders resolve, any
+        characters the destination doesn&apos;t support are replaced with hyphens.
+      </span>
+    );
+  if (destination === PkiSync.WindowsCertificateStore)
+    return (
+      <span>
+        The name becomes the certificate&apos;s friendly name in the store. A placeholder is
+        optional here. Include one (for example <Code>{"{{commonName}}"}</Code>) so each certificate
+        gets a distinct name. A schema with no placeholder resolves to a fixed name and can be
+        linked to only one certificate. When placeholders resolve, any characters the destination
+        doesn&apos;t support are replaced with hyphens.
+      </span>
+    );
+  return (
+    <span>
+      The schema must include <Code>{"{{certificateId}}"}</Code> or{" "}
+      <Code>{"{{shortCertificateId}}"}</Code> so each certificate gets a unique name. The template
+      itself can only contain letters, numbers, and the separators allowed by the destination. When
+      placeholders resolve, any characters the destination doesn&apos;t support are replaced with
+      hyphens.
+    </span>
+  );
+};
 
 const renderDestinationOptions = (destination: PkiSync, isUpdate?: boolean) => {
   switch (destination) {
@@ -55,6 +94,8 @@ const renderDestinationOptions = (destination: PkiSync, isUpdate?: boolean) => {
       return <LinuxServerSyncOptions isUpdate={isUpdate} />;
     case PkiSync.WindowsServer:
       return <WindowsServerSyncOptions isUpdate={isUpdate} />;
+    case PkiSync.WindowsCertificateStore:
+      return <WindowsCertificateStoreSyncOptions />;
     default:
       return null;
   }
@@ -71,8 +112,6 @@ export function PkiSyncOptionsFields({
   const currentDestination = destination || watchedDestination;
   const { syncOption } = usePkiSyncOption(currentDestination);
   const isElb = currentDestination === PkiSync.AwsElasticLoadBalancer;
-  const isServer =
-    currentDestination === PkiSync.LinuxServer || currentDestination === PkiSync.WindowsServer;
 
   return (
     <>
@@ -81,9 +120,7 @@ export function PkiSyncOptionsFields({
           name="syncOptions.canRemoveCertificates"
           label="Remove certificates from destination"
           description={`When enabled, Infisical deletes a certificate from the destination once this sync stops holding it, whether it stopped being active, was deleted, was removed from the sync, or stopped matching the sync's filters. Disable this if you manage some certificates manually outside of Infisical.${
-            isElb
-              ? " For AWS Elastic Load Balancer, this removes the certificate from both the load balancer listeners and AWS Certificate Manager, affecting only certificates managed by this sync."
-              : ""
+            REMOVE_CERTIFICATES_NOTES[currentDestination] ?? ""
           }`}
         />
       )}
@@ -136,23 +173,7 @@ export function PkiSyncOptionsFields({
                   to
                 </li>
               </ul>
-              {isServer ? (
-                <span>
-                  A placeholder is optional here. Include one (for example{" "}
-                  <Code>{"{{commonName}}"}</Code>) so each certificate resolves to a distinct file
-                  name. A schema with no placeholder resolves to a fixed name and can be linked to
-                  only one certificate. When placeholders resolve, any characters the destination
-                  doesn&apos;t support are replaced with hyphens.
-                </span>
-              ) : (
-                <span>
-                  The schema must include <Code>{"{{certificateId}}"}</Code> or{" "}
-                  <Code>{"{{shortCertificateId}}"}</Code> so each certificate gets a unique name.
-                  The template itself can only contain letters, numbers, and the separators allowed
-                  by the destination. When placeholders resolve, any characters the destination
-                  doesn&apos;t support are replaced with hyphens.
-                </span>
-              )}
+              <NameSchemaPlaceholderNote destination={currentDestination} />
             </NameSchemaHelp>
           }
         />

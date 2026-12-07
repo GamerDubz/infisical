@@ -31,6 +31,7 @@ import {
   isPaloAltoNetworksPkiSync,
   PALO_ALTO_NETWORKS_PRIVATE_KEY_NOTE,
   PKI_SYNC_MAP,
+  IIS_BINDINGS_STEP_HELP,
   WINDOWS_CERTIFICATE_STORE_SYNC_OPTIONS_HELP
 } from "@app/helpers/pkiSyncs";
 import { AppConnection } from "@app/hooks/api/appConnections/enums";
@@ -57,7 +58,7 @@ import { PkiSyncDestinationFields } from "./PkiSyncDestinationFields";
 import { PkiSyncDetailsFields } from "./PkiSyncDetailsFields";
 import { PkiSyncFieldMappingsFields } from "./PkiSyncFieldMappingsFields";
 import { PkiSyncHealthCheckCommandFields } from "./PkiSyncHealthCheckCommandFields";
-import { IIS_BINDINGS_STEP_HELP, PkiSyncIisBindingsFields } from "./PkiSyncIisBindingsFields";
+import { PkiSyncIisBindingsFields } from "./PkiSyncIisBindingsFields";
 import { PkiSyncOptionsFields } from "./PkiSyncOptionsFields";
 import { PkiSyncPostSyncCommandFields } from "./PkiSyncPostSyncCommandFields";
 import { PkiSyncTargetHostField } from "./PkiSyncTargetHostField";
