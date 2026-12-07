@@ -197,7 +197,7 @@ export const PkiSyncReviewFields = ({ applicationId }: { applicationId?: string 
                 ))}
               </Stack>
             ) : (
-              "None, store only"
+              "None"
             )
           ]
         ] as [string, ReactNode][])

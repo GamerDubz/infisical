@@ -267,7 +267,7 @@ export const PkiSyncReviewFields = ({ applicationId }: Props = {}) => {
                   {b.sni ? ", SNI" : ""}
                 </div>
               ))}
-              {!iisBindings.length && "None, store only"}
+              {!iisBindings.length && "None"}
             </ReviewFieldLabel>
           )}
           {isPaloAltoNetworksPkiSync(destination) && destinationConfig && (
